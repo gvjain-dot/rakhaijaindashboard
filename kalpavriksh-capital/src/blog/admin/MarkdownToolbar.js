@@ -13,7 +13,7 @@ const ACTIONS = [
 ];
 
 /** Formatting buttons for a Markdown textarea. They edit through `onChange` and restore the selection. */
-export default function MarkdownToolbar({ textareaRef, value, onChange, onInsertImage }) {
+export default function MarkdownToolbar({ textareaRef, value, onChange, onInsertImage, onInsertTable }) {
   const apply = (action) => {
     const field = textareaRef.current;
     if (!field) return;
@@ -51,6 +51,18 @@ export default function MarkdownToolbar({ textareaRef, value, onChange, onInsert
           className="rounded border border-[#E2DDD4] bg-white px-2.5 py-1 text-xs text-[#1E5631] transition-colors hover:border-[#C4A747] hover:bg-[#F5EDD6]"
         >
           Image
+        </button>
+      ) : null}
+      {onInsertTable ? (
+        <button
+          type="button"
+          title="Insert table"
+          aria-label="Insert table"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onInsertTable}
+          className="rounded border border-[#E2DDD4] bg-white px-2.5 py-1 text-xs text-[#1E5631] transition-colors hover:border-[#C4A747] hover:bg-[#F5EDD6]"
+        >
+          Table
         </button>
       ) : null}
     </div>

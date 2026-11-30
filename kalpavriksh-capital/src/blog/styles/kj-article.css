@@ -110,11 +110,24 @@
 .kj-prose blockquote::before { content: ""; display: block; width: 48px; height: 1px; background: var(--kj-gold); margin-bottom: 1.4rem; }
 .kj-prose blockquote p { font-family: var(--kj-serif); font-size: clamp(1.5rem, 1.25rem + .9vw, 2rem); line-height: 1.25; color: var(--kj-forest); }
 
-/* Tables: scrollable region so wide tables never break the layout */
-.kj-prose table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.5; border-top: 1px solid var(--kj-forest); }
-.kj-prose th { text-align: left; font: 600 .7rem/1.3 var(--kj-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--kj-muted); padding: .9rem 1rem .9rem 0; border-bottom: 1px solid var(--kj-rule); }
-.kj-prose td { padding: .9rem 1rem .9rem 0; border-bottom: 1px solid var(--kj-rule); vertical-align: top; }
-.kj-prose td:first-child { font-family: var(--kj-serif); font-size: 1.1rem; color: var(--kj-forest); }
+/* Tables (see ArticleTable): a sideways-scrolling box so wide tables never break the layout.
+   Column alignment arrives as an inline style, so it wins over the left default here. */
+.kj-table { margin: 2.5rem 0; clear: both; }
+.kj-table__box { position: relative; border: 1px solid var(--kj-rule); border-top: 2px solid var(--kj-forest); background: var(--kj-paper); }
+.kj-table__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.kj-table__scroll:focus-visible { outline: 2px solid var(--kj-gold); outline-offset: 2px; }
+.kj-table--more .kj-table__box::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 2.5rem; pointer-events: none; background: linear-gradient(to right, rgba(22, 56, 34, 0), rgba(22, 56, 34, .14)); }
+.kj-prose .kj-table__hint { margin: 0 0 .5rem; font-size: .75rem; line-height: 1.4; text-align: right; color: var(--kj-muted); }
+.kj-prose table { width: 100%; border-collapse: collapse; font-size: .92rem; line-height: 1.5; }
+.kj-prose th, .kj-prose td { min-width: 7rem; padding: .85rem 1rem; text-align: left; border-bottom: 1px solid var(--kj-rule); }
+.kj-prose th + th, .kj-prose td + td { border-left: 1px solid var(--kj-rule); }
+.kj-prose th { font: 600 .72rem/1.35 var(--kj-sans); letter-spacing: .1em; text-transform: uppercase; vertical-align: bottom; color: var(--kj-forest); background: var(--kj-stone); border-bottom-color: var(--kj-forest); }
+.kj-prose td { vertical-align: top; }
+.kj-prose tbody tr:nth-child(even) { background: var(--kj-ivory); }
+.kj-prose tbody tr:last-child td { border-bottom: 0; }
+.kj-prose td:first-child { font-family: var(--kj-serif); font-size: 1.05rem; color: var(--kj-forest); }
+.kj-table figcaption { margin-top: .8rem; font-size: .85rem; line-height: 1.5; color: var(--kj-muted); }
+@media (max-width: 639px) { .kj-prose th, .kj-prose td { padding: .7rem .75rem; } }
 
 /* ---------- Author ---------- */
 .kj-author { max-width: var(--kj-read-w); margin: 4rem auto 0; display: grid; grid-template-columns: 84px 1fr; gap: 1.5rem; padding: 2rem 0; border-top: 1px solid var(--kj-forest); border-bottom: 1px solid var(--kj-rule); }

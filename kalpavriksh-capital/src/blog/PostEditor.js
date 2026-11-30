@@ -7,6 +7,8 @@ import SeoCard from './admin/SeoCard';
 import { analyzeSeo } from './admin/seoAnalysis';
 import MarkdownToolbar from './admin/MarkdownToolbar';
 import ImageInsertDialog from './admin/ImageInsertDialog';
+import TableDialog from './admin/TableDialog';
+import useTableDialog from './admin/useTableDialog';
 import { insertBlock } from './imageMarkdown';
 import { Counter, Field, INPUT_CLASS } from './admin/fields';
 import { countWords } from './admin/markdownFormat';
@@ -229,6 +231,13 @@ export default function PostEditor({ token, post, categories, tagSuggestions = [
     openImageDialog(image);
   };
 
+  const tableDialog = useTableDialog({ contentRef, content: form.content, onChange: (value) => setField('content', value) });
+  // Tables are checked first: spreadsheet apps can put a picture of the cells on the clipboard as well.
+  const handleContentPaste = (event) => {
+    if (tableDialog.handlePaste(event)) return;
+    handleImageFiles(event, event.clipboardData && event.clipboardData.files);
+  };
+
   const words = countWords(form.content);
   const minutes = Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
   const submitLabel = saving ? 'Saving…' : form.published ? 'Save & publish' : 'Save draft';
@@ -300,7 +309,8 @@ export default function PostEditor({ token, post, categories, tagSuggestions = [
               </div>
             </div>
             <div className={`mb-2 ${tab === 'preview' ? 'hidden xl:block' : ''}`}>
-              <MarkdownToolbar textareaRef={contentRef} value={form.content} onChange={(value) => setField('content', value)} onInsertImage={() => openImageDialog()} />
+              <MarkdownToolbar textareaRef={contentRef} value={form.content} onChange={(value) => setField('content', value)} onInsertImage={() => openImageDialog()} onInsertTable={tableDialog.open} />
+              {tableDialog.dialogProps ? <TableDialog {...tableDialog.dialogProps} /> : null}
               {imageDialog ? (
                 <ImageInsertDialog token={token} initialFile={imageDialog.file} onInsert={insertImage} onClose={closeImageDialog} onUnauthorized={onUnauthorized} />
               ) : null}
@@ -312,9 +322,9 @@ export default function PostEditor({ token, post, categories, tagSuggestions = [
                 className={`${INPUT_CLASS} min-h-[28rem] font-mono text-sm leading-relaxed ${tab === 'preview' ? 'hidden xl:block' : ''}`}
                 value={form.content}
                 onChange={(event) => setField('content', event.target.value)}
-                onPaste={(event) => handleImageFiles(event, event.clipboardData && event.clipboardData.files)}
+                onPaste={handleContentPaste}
                 onDrop={(event) => handleImageFiles(event, event.dataTransfer && event.dataTransfer.files)}
-                placeholder={'## Heading\n\nWrite your article in Markdown…  (paste or drop an image to add it)'}
+                placeholder={'## Heading\n\nWrite your article in Markdown…  (paste or drop an image, or paste a table, to add it)'}
               />
               <div className={`min-h-[28rem] overflow-auto rounded-md border border-[#E2DDD4] ${tab === 'write' ? 'hidden xl:block' : ''}`} role="region" aria-label="Preview">
                 {/* Same styles as the live article, so what you see here is what readers get. */}

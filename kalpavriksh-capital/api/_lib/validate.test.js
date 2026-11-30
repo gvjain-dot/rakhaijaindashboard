@@ -54,6 +54,11 @@ test('parsePositiveInt falls back and caps', () => {
   assert.equal(parsePositiveInt('500', 9, 24), 24);
 });
 
+test('readingMinutes does not count table pipes or alignment rows', () => {
+  const table = '| a | b |\n| :--- | ---: |\n' + '| word | word |\n'.repeat(150);
+  assert.equal(readingMinutes(table), 2); // 302 words; counting the symbols would give 5
+});
+
 test('readingMinutes is at least one minute', () => {
   assert.equal(readingMinutes(''), 1);
   assert.equal(readingMinutes('word '.repeat(1000)), 5);

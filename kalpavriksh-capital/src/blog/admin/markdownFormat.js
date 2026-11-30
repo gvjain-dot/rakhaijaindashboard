@@ -84,8 +84,8 @@ export function applyMarkdownFormat(value, start, end, action) {
 /** Counts words in Markdown source, ignoring formatting characters. */
 export function countWords(markdown) {
   const words = String(markdown || '')
-    .replace(/[#>*_`~[\]()!-]+/g, ' ')
+    .replace(/[#>*_`~[\]()!|-]+/g, ' ')
     .split(/\s+/)
-    .filter(Boolean);
+    .filter((word) => word && !/^:+$/.test(word)); // ":" alone is left over from a table alignment row
   return words.length;
 }

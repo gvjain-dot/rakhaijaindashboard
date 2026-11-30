@@ -6,10 +6,12 @@ import './styles/kj-base.css';
 import './styles/kj-article.css';
 import { rehypeHeadingIds } from './toc';
 import ArticleFigure from './ArticleFigure';
+import ArticleTable from './ArticleTable';
+import { rehypeTableCaption } from './tableCaption';
 
 const REMARK_PLUGINS = [remarkGfm];
 // Order matters: sanitise first, then add heading ids (sanitising would otherwise prefix or drop them).
-const REHYPE_PLUGINS = [rehypeSanitize, rehypeHeadingIds];
+const REHYPE_PLUGINS = [rehypeSanitize, rehypeTableCaption, rehypeHeadingIds];
 
 function buildComponents(insertBefore) {
   return {
@@ -21,6 +23,7 @@ function buildComponents(insertBefore) {
       );
     },
     img: ({ node, alt, ...props }) => <img alt={alt || ''} loading="lazy" {...props} />,
+    table: ArticleTable,
     // An image alone on its line becomes a figure (caption, layout, click to enlarge). A <figure> cannot sit
     // inside a <p>, so the paragraph itself is replaced.
     p: ({ node, children, ...props }) => {

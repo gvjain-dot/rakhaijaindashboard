@@ -49,6 +49,10 @@ test('does not mutate or throw on an unknown action', () => {
   expect(result).toEqual({ value: 'text', selectionStart: 0, selectionEnd: 4 });
 });
 
+test('countWords does not count table pipes or alignment rows', () => {
+  expect(countWords('| Asset | Share |\n| :--- | ---: |\n| Equity | 60% |')).toBe(4);
+});
+
 test('countWords ignores markdown punctuation and blank input', () => {
   expect(countWords('')).toBe(0);
   expect(countWords('## Hello   world\n\n- one two')).toBe(4);

@@ -33,7 +33,8 @@ function isHttpUrl(value) {
 }
 
 function readingMinutes(content) {
-  const words = String(content || '').trim().split(/\s+/).filter(Boolean).length;
+  // Table pipes and alignment rows (| :--- |) are not words.
+  const words = String(content || '').split(/\s+/).filter((word) => word && !/^[|:-]+$/.test(word)).length;
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 
