@@ -10,6 +10,7 @@ import './styles/kj-admin.css';
 import { clearAllDrafts } from './admin/draftStorage';
 import PostList from './admin/PostList';
 import SubscribersPanel from './admin/SubscribersPanel';
+import LeadsPanel from './admin/LeadsPanel';
 import ConfirmDialog from './admin/ConfirmDialog';
 import Toasts from './admin/Toasts';
 import useToasts from './admin/useToasts';
@@ -63,6 +64,7 @@ const SECTIONS = [
   { id: 'articles', label: 'Articles' },
   { id: 'taxonomy', label: 'Categories & tags' },
   { id: 'subscribers', label: 'Subscribers' },
+  { id: 'leads', label: 'Leads' },
 ];
 
 function SectionTabs({ section, onChange }) {
@@ -238,6 +240,7 @@ export default function Admin() {
                 {section === 'overview' && <DashboardPanel token={token} onUnauthorized={sessionExpired} onEditPost={editById} />}
                 {section === 'taxonomy' && <TaxonomyPanel token={token} onUnauthorized={sessionExpired} notify={notify} onChanged={() => { load(); taxonomy.refresh(); }} />}
                 {section === 'subscribers' && <SubscribersPanel token={token} onUnauthorized={sessionExpired} notify={notify} />}
+                {section === 'leads' && <LeadsPanel token={token} onUnauthorized={sessionExpired} notify={notify} />}
                 {section === 'articles' && (
                   <PostList
                     posts={state.posts}

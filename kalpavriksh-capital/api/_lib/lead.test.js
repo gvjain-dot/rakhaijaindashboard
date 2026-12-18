@@ -1,0 +1,105 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const calls = [];
+const dbPath = require.resolve('./db');
+require.cache[dbPath] = {
+  id: dbPath,
+  filename: dbPath,
+  loaded: true,
+  exports: {
+    getSql: () => async (strings, ...values) => {
+      calls.push({ text: strings.join('?'), values });
+      return [];
+    },
+  },
+};
+
+const leadHandler = require('../lead');
+const { validateLead } = require('./validate');
+
+let ipCounter = 0;
+const freshIp = () => `10.1.0.${++ipCounter}`;
+
+function fakeResponse() {
+  return {
+    statusCode: null,
+    body: null,
+    headers: {},
+    setHeader(name, value) { this.headers[name] = value; },
+    status(code) { this.statusCode = code; return this; },
+    json(payload) { this.body = payload; return this; },
+  };
+}
+
+const submitLead = async (body, { ip = freshIp(), method = 'POST' } = {}) => {
+  calls.length = 0;
+  const res = fakeResponse();
+  await leadHandler({ method, headers: { 'x-real-ip': ip }, query: {}, body }, res);
+  return res;
+};
+
+const valid = {
+  name: 'Asha Patel',
+  email: 'Asha@Example.com',
+  phone: '+91 98765 43210',
+  designation: 'Director',
+  company: 'Acme Ltd',
+};
+
+test('validateLead normalises a good submission', () => {
+  const result = validateLead({ ...valid, name: '  Asha Patel ' });
+  assert.deepEqual(result.value, {
+    name: 'Asha Patel',
+    email: 'asha@example.com',
+    phone: '+91 98765 43210',
+    designation: 'Director',
+    company: 'Acme Ltd',
+  });
+});
+
+test('validateLead rejects a missing or invalid field', () => {
+  assert.ok(validateLead({ ...valid, name: '' }).error);
+  assert.ok(validateLead({ ...valid, email: 'nope' }).error);
+  assert.ok(validateLead({ ...valid, phone: 'abc' }).error);
+  assert.ok(validateLead({ ...valid, phone: '' }).error);
+  assert.ok(validateLead({ ...valid, designation: '  ' }).error);
+  assert.ok(validateLead({ ...valid, company: '' }).error);
+  assert.ok(validateLead({ ...valid, company: 'x'.repeat(201) }).error);
+  assert.ok(validateLead(null).error);
+});
+
+test('stores the lead and reports success', async () => {
+  const res = await submitLead(valid);
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.data.saved, true);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].text, /INSERT INTO leads/);
+  assert.ok(calls[0].values.includes('asha@example.com'));
+  assert.ok(calls[0].values.includes('Director'));
+  assert.ok(calls[0].values.includes('Acme Ltd'));
+});
+
+test('rejects invalid input without touching the database', async () => {
+  const res = await submitLead({ ...valid, email: 'bad' });
+  assert.equal(res.statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test('honeypot gets a fake success and stores nothing', async () => {
+  const res = await submitLead({ ...valid, website: 'http://spam.example' });
+  assert.equal(res.statusCode, 200);
+  assert.equal(calls.length, 0);
+});
+
+test('only POST is allowed', async () => {
+  const res = await submitLead(valid, { method: 'GET' });
+  assert.equal(res.statusCode, 405);
+});
+
+test('rate limits repeated submissions from one client', async () => {
+  const ip = freshIp();
+  let last;
+  for (let i = 0; i < 6; i += 1) last = await submitLead(valid, { ip });
+  assert.equal(last.statusCode, 429);
+});

@@ -1,6 +1,7 @@
 const { getSql } = require('../_lib/db');
 const { isAuthorized } = require('../_lib/auth');
 const { send, methodNotAllowed, serverError } = require('../_lib/http');
+const { listLeads, deleteLead } = require('../_lib/leadsAdmin');
 
 const MAX_ROWS = 5000;
 const MAX_BULK_IDS = 100;
@@ -46,11 +47,18 @@ async function deleteSubscriber(sql, req, res) {
   return send(res, 200, { deleted: id });
 }
 
-/** /api/admin/subscribers - GET list, DELETE ?id= remove. Requires a Bearer token. */
+/**
+ * /api/admin/subscribers - GET list, DELETE ?id= remove. Requires a Bearer token.
+ * With ?kind=leads the same routes manage the guide-form leads instead. They share this function because
+ * Vercel's Hobby plan allows only 12 serverless functions.
+ */
 module.exports = async function handler(req, res) {
   if (!isAuthorized(req)) return send(res, 401, null, 'Unauthorized');
 
-  const handlers = { GET: listSubscribers, DELETE: deleteSubscriber };
+  const isLeads = req.query.kind === 'leads';
+  const handlers = isLeads
+    ? { GET: listLeads, DELETE: deleteLead }
+    : { GET: listSubscribers, DELETE: deleteSubscriber };
   const action = handlers[req.method];
   if (!action) return methodNotAllowed(res, Object.keys(handlers));
 

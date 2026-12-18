@@ -56,6 +56,8 @@ export const fetchPost = (slug, signal, preview = '') =>
   request(`/posts/${encodeURIComponent(slug)}${toQuery({ preview })}`, { signal });
 export const subscribe = (email, source = '', website = '') =>
   request('/subscribe', { method: 'POST', body: { email, source, website } });
+export const submitLead = ({ name, email, phone, designation, company, website = '' }) =>
+  request('/lead', { method: 'POST', body: { name, email, phone, designation, company, website } });
 // Counts one read. Best effort: a failure must never affect the reader, so errors are swallowed here.
 export const trackView = (slug) =>
   request('/track-view', { method: 'POST', body: { slug } }).catch(() => null);
@@ -99,6 +101,10 @@ export const deleteSubscribers = (token, ids) =>
   request(`/admin/subscribers${toQuery({ ids: ids.join(',') })}`, { method: 'DELETE', token });
 export const deleteSubscriber = (token, id) =>
   request(`/admin/subscribers${toQuery({ id })}`, { method: 'DELETE', token });
+// Leads share the subscribers function (Vercel Hobby allows 12 functions); ?kind=leads selects them.
+export const listLeads = (token) => request(`/admin/subscribers${toQuery({ kind: 'leads' })}`, { token });
+export const deleteLead = (token, id) =>
+  request(`/admin/subscribers${toQuery({ kind: 'leads', id })}`, { method: 'DELETE', token });
 
 export async function uploadImage(token, file) {
   if (!IMAGE_TYPES.includes(file.type)) throw new Error('Please choose a JPEG, PNG or WebP image.');

@@ -110,6 +110,37 @@ function validateEmail(value) {
   return email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email) ? email : null;
 }
 
+const MAX_NAME_LENGTH = 100;
+const MAX_PHONE_LENGTH = 20;
+const MAX_TEXT_LENGTH = 200; // designation and company
+const PHONE_PATTERN = /^\+?[0-9][0-9\s\-()]{5,}$/;
+
+/**
+ * Validates a public lead-form payload (all five fields are required). Returns { value } or { error }.
+ */
+function validateLead(input) {
+  if (!input || typeof input !== 'object') return { error: 'Please fill in the form.' };
+
+  const name = typeof input.name === 'string' ? input.name.trim() : '';
+  if (!name || name.length > MAX_NAME_LENGTH) return { error: 'Please enter your name.' };
+
+  const email = validateEmail(input.email);
+  if (!email) return { error: 'Please enter a valid email address.' };
+
+  const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
+  if (phone.length > MAX_PHONE_LENGTH || !PHONE_PATTERN.test(phone)) {
+    return { error: 'Please enter a valid phone number.' };
+  }
+
+  const designation = typeof input.designation === 'string' ? input.designation.trim() : '';
+  if (!designation || designation.length > MAX_TEXT_LENGTH) return { error: 'Please enter your designation.' };
+
+  const company = typeof input.company === 'string' ? input.company.trim() : '';
+  if (!company || company.length > MAX_TEXT_LENGTH) return { error: 'Please enter your company.' };
+
+  return { value: { name, email, phone, designation, company } };
+}
+
 /**
  * Validates an admin post payload. Returns { value } on success or { errors } on failure.
  * Never trusts the client: every field is re-checked here.
@@ -187,6 +218,7 @@ module.exports = {
   SLUG_PATTERN,
   validatePost,
   validateEmail,
+  validateLead,
   parsePositiveInt,
   escapeLike,
   readingMinutes,
