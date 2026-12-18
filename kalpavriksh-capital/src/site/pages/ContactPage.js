@@ -1,10 +1,6 @@
 import React from 'react';
 import { contactAction } from '../contactActions';
 import { WhatsAppIcon } from '../components/icons';
-import LeadDownloadForm from '../components/LeadDownloadForm';
-
-// The PDF lives in public/ and is served from the site root.
-const GUIDE_PDF_URL = '/family-continuity-affairs-file.pdf';
 
 export default function ContactPage() {
   return (
@@ -82,14 +78,6 @@ export default function ContactPage() {
           </div>
 
         </div>
-      </div>
-
-      <div className="max-w-5xl mx-auto bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm">
-        <LeadDownloadForm
-          pdfUrl={GUIDE_PDF_URL}
-          title="Get your Family Continuity & Affairs File"
-          description="Everything your family needs to know, organised in one place. Enter your details and the PDF downloads automatically."
-        />
       </div>
     </div>
   );

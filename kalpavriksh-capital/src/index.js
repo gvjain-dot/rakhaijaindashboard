@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import './index.css';
 import App from './App';
+import LeadPopup from './site/components/LeadPopup';
 import reportWebVitals from './reportWebVitals';
 
 // Blog routes are code-split so the main site bundle stays small.
@@ -30,6 +31,7 @@ root.render(
   <React.StrictMode>
     <BrowserRouter>
       <ScrollToTop />
+      <LeadPopup />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/blogs" element={<BlogList />} />

@@ -50,6 +50,32 @@ test('does not download and shows the error when the submit fails', async () => 
   expect(clickSpy).not.toHaveBeenCalled();
 });
 
+test('lists the benefits only when they are passed in', () => {
+  const { rerender } = render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  expect(screen.queryByRole('list')).not.toBeInTheDocument();
+
+  rerender(<LeadDownloadForm pdfUrl={PDF_URL} benefits={['Nominee checklist', 'Asset register']} />);
+  const items = screen.getAllByRole('listitem');
+  expect(items).toHaveLength(2);
+  expect(items[0]).toHaveTextContent('Nominee checklist');
+});
+
+test('shows a privacy note under the button', () => {
+  render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  expect(screen.getByText(/we respect your privacy/i)).toBeInTheDocument();
+});
+
+test('disables the button and shows a spinner while sending', async () => {
+  submitLead.mockReturnValue(new Promise(() => {}));
+  render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  fill();
+  fireEvent.click(screen.getByRole('button', { name: /download/i }));
+
+  const button = await screen.findByRole('button', { name: /please wait/i });
+  expect(button).toBeDisabled();
+  expect(button.querySelector('svg.animate-spin')).not.toBeNull();
+});
+
 test('offers a manual link in case the automatic download is blocked', async () => {
   submitLead.mockResolvedValue({ saved: true });
   render(<LeadDownloadForm pdfUrl={PDF_URL} />);
