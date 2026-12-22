@@ -40,6 +40,7 @@
     { "source": "/testimonials", "destination": "/testimonials/index.html" },
     { "source": "/book-summaries", "destination": "/book-summaries/index.html" },
     { "source": "/disclosures", "destination": "/disclosures/index.html" },
+    { "source": "/money-challenge", "destination": "/money-challenge/index.html" },
     { "source": "/admin", "destination": "/index.html" }
   ]
 }

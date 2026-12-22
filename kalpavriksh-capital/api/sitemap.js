@@ -10,6 +10,8 @@ const STATIC_PATHS = [
     changefreq: page.path === '/' ? 'weekly' : 'monthly',
   })),
   { path: '/blogs', priority: '0.8', changefreq: 'weekly' },
+  // The Money Challenge game is a static app in public/money-challenge, so it is not in routes.json.
+  { path: '/money-challenge', priority: '0.6', changefreq: 'monthly' },
 ];
 
 function urlEntry({ loc, lastmod, changefreq, priority }) {
