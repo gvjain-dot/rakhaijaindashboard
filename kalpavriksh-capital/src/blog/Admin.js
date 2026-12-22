@@ -11,6 +11,7 @@ import { clearAllDrafts } from './admin/draftStorage';
 import PostList from './admin/PostList';
 import SubscribersPanel from './admin/SubscribersPanel';
 import LeadsPanel from './admin/LeadsPanel';
+import WealthBlueprintPanel from './admin/WealthBlueprintPanel';
 import ConfirmDialog from './admin/ConfirmDialog';
 import Toasts from './admin/Toasts';
 import useToasts from './admin/useToasts';
@@ -65,6 +66,7 @@ const SECTIONS = [
   { id: 'taxonomy', label: 'Categories & tags' },
   { id: 'subscribers', label: 'Subscribers' },
   { id: 'leads', label: 'Leads' },
+  { id: 'wealth', label: 'Wealth Blueprint' },
 ];
 
 function SectionTabs({ section, onChange }) {
@@ -241,6 +243,7 @@ export default function Admin() {
                 {section === 'taxonomy' && <TaxonomyPanel token={token} onUnauthorized={sessionExpired} notify={notify} onChanged={() => { load(); taxonomy.refresh(); }} />}
                 {section === 'subscribers' && <SubscribersPanel token={token} onUnauthorized={sessionExpired} notify={notify} />}
                 {section === 'leads' && <LeadsPanel token={token} onUnauthorized={sessionExpired} notify={notify} />}
+                {section === 'wealth' && <WealthBlueprintPanel token={token} onUnauthorized={sessionExpired} notify={notify} />}
                 {section === 'articles' && (
                   <PostList
                     posts={state.posts}

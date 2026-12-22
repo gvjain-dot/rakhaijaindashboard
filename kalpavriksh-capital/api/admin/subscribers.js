@@ -1,7 +1,7 @@
 const { getSql } = require('../_lib/db');
 const { isAuthorized } = require('../_lib/auth');
 const { send, methodNotAllowed, serverError } = require('../_lib/http');
-const { listLeads, deleteLead } = require('../_lib/leadsAdmin');
+const { listLeads, deleteLead, listBlueprint, deleteBlueprint } = require('../_lib/leadsAdmin');
 
 const MAX_ROWS = 5000;
 const MAX_BULK_IDS = 100;
@@ -55,10 +55,11 @@ async function deleteSubscriber(sql, req, res) {
 module.exports = async function handler(req, res) {
   if (!isAuthorized(req)) return send(res, 401, null, 'Unauthorized');
 
-  const isLeads = req.query.kind === 'leads';
-  const handlers = isLeads
-    ? { GET: listLeads, DELETE: deleteLead }
-    : { GET: listSubscribers, DELETE: deleteSubscriber };
+  const handlersByKind = {
+    leads: { GET: listLeads, DELETE: deleteLead },
+    wealth: { GET: listBlueprint, DELETE: deleteBlueprint },
+  };
+  const handlers = handlersByKind[req.query.kind] || { GET: listSubscribers, DELETE: deleteSubscriber };
   const action = handlers[req.method];
   if (!action) return methodNotAllowed(res, Object.keys(handlers));
 

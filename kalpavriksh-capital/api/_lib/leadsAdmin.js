@@ -28,5 +28,27 @@ async function deleteLead(sql, req, res) {
   return send(res, 200, { deleted: id });
 }
 
-/** Admin actions for the leads table, mounted by api/admin/subscribers.js under ?kind=leads. */
-module.exports = { listLeads, deleteLead };
+async function listBlueprint(sql, req, res) {
+  const rows = await sql`
+    SELECT id, full_name, email, country_code, phone, marketing_consent, lucky_draw, campaign_id, lead_source,
+           zoho_status, zoho_error, created_at
+    FROM wealth_blueprint_registrations
+    ORDER BY created_at DESC
+    LIMIT ${MAX_ROWS}`;
+  res.setHeader('Cache-Control', 'no-store');
+  return send(res, 200, { registrations: rows });
+}
+
+async function deleteBlueprint(sql, req, res) {
+  const id = parseId(req.query.id);
+  if (!id) return send(res, 400, null, 'A valid registration id is required');
+  const rows = await sql`DELETE FROM wealth_blueprint_registrations WHERE id = ${id} RETURNING id`;
+  if (rows.length === 0) return send(res, 404, null, 'Registration not found');
+  return send(res, 200, { deleted: id });
+}
+
+/**
+ * Admin actions for the leads table (?kind=leads) and the Money Challenge "Wealth Blueprint" registrations
+ * (?kind=wealth), both mounted by api/admin/subscribers.js.
+ */
+module.exports = { listLeads, deleteLead, listBlueprint, deleteBlueprint };

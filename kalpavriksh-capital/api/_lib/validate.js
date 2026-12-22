@@ -141,6 +141,69 @@ function validateLead(input) {
   return { value: { name, email, phone, designation, company } };
 }
 
+const MIN_NAME_LENGTH = 2;
+const COUNTRY_CODE_PATTERN = /^\+\d{1,4}$/;
+const MIN_PHONE_DIGITS = 6;
+const MAX_PHONE_DIGITS = 14;
+const MAX_ATTRIBUTION_KEYS = 10;
+const MAX_ATTRIBUTION_KEY_LENGTH = 50;
+const MAX_ATTRIBUTION_VALUE_LENGTH = 200;
+const MAX_CAMPAIGN_LENGTH = 100;
+
+/** Keeps only short string values from the marketing attribution object so nothing odd reaches the database. */
+function cleanAttribution(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries = Object.entries(raw)
+    .filter(([key, value]) => key.length <= MAX_ATTRIBUTION_KEY_LENGTH && typeof value === 'string')
+    .slice(0, MAX_ATTRIBUTION_KEYS)
+    .map(([key, value]) => [key, value.slice(0, MAX_ATTRIBUTION_VALUE_LENGTH)]);
+  return Object.fromEntries(entries);
+}
+
+function shortText(value, fallback) {
+  return typeof value === 'string' && value.trim() ? value.trim().slice(0, MAX_CAMPAIGN_LENGTH) : fallback;
+}
+
+/**
+ * Validates a Money Challenge "Wealth Blueprint" registration. Mirrors the checks in the form
+ * (name, email, digits-only phone with country code, privacy notice read). Returns { value } or { error }.
+ */
+function validateBlueprint(input) {
+  if (!input || typeof input !== 'object') return { error: 'Please fill in the form.' };
+
+  const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
+  if (fullName.length < MIN_NAME_LENGTH || fullName.length > MAX_NAME_LENGTH || /[<>{}]/.test(fullName)) {
+    return { error: 'Please enter your full name.' };
+  }
+
+  const email = validateEmail(input.email);
+  if (!email) return { error: 'Please enter a valid email address.' };
+
+  const countryCode = typeof input.countryCode === 'string' ? input.countryCode.trim() : '';
+  if (!COUNTRY_CODE_PATTERN.test(countryCode)) return { error: 'Please choose a country code.' };
+
+  const phone = typeof input.phone === 'string' ? input.phone.replace(/[\s()-]/g, '') : '';
+  if (!/^\d+$/.test(phone) || phone.length < MIN_PHONE_DIGITS || phone.length > MAX_PHONE_DIGITS) {
+    return { error: 'Please enter a valid phone number.' };
+  }
+
+  if (input.privacyAcknowledged !== true) return { error: 'Please confirm you have read the privacy notice.' };
+
+  return {
+    value: {
+      fullName,
+      email,
+      countryCode,
+      phone,
+      marketingConsent: input.marketingConsent === true,
+      luckyDraw: input.luckyDrawEntry === true,
+      campaignId: shortText(input.campaignId, 'great-money-challenge'),
+      leadSource: shortText(input.leadSource, 'Great Money Challenge'),
+      attribution: cleanAttribution(input.attribution),
+    },
+  };
+}
+
 /**
  * Validates an admin post payload. Returns { value } on success or { errors } on failure.
  * Never trusts the client: every field is re-checked here.
@@ -219,6 +282,7 @@ module.exports = {
   validatePost,
   validateEmail,
   validateLead,
+  validateBlueprint,
   parsePositiveInt,
   escapeLike,
   readingMinutes,

@@ -105,6 +105,10 @@ export const deleteSubscriber = (token, id) =>
 export const listLeads = (token) => request(`/admin/subscribers${toQuery({ kind: 'leads' })}`, { token });
 export const deleteLead = (token, id) =>
   request(`/admin/subscribers${toQuery({ kind: 'leads', id })}`, { method: 'DELETE', token });
+// Money Challenge "Wealth Blueprint" registrations use the same function with ?kind=wealth.
+export const listBlueprint = (token) => request(`/admin/subscribers${toQuery({ kind: 'wealth' })}`, { token });
+export const deleteBlueprint = (token, id) =>
+  request(`/admin/subscribers${toQuery({ kind: 'wealth', id })}`, { method: 'DELETE', token });
 
 export async function uploadImage(token, file) {
   if (!IMAGE_TYPES.includes(file.type)) throw new Error('Please choose a JPEG, PNG or WebP image.');

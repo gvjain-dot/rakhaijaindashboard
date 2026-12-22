@@ -73,3 +73,22 @@ CREATE TABLE IF NOT EXISTS taxonomy_terms (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS taxonomy_terms_kind_name_idx ON taxonomy_terms (kind, lower(name));
+
+-- Added by db/migrations/007_wealth_blueprint.sql
+CREATE TABLE IF NOT EXISTS wealth_blueprint_registrations (
+  id                 SERIAL PRIMARY KEY,
+  full_name          TEXT NOT NULL,
+  email              TEXT NOT NULL,
+  country_code       TEXT NOT NULL,
+  phone              TEXT NOT NULL,
+  marketing_consent  BOOLEAN NOT NULL DEFAULT FALSE,
+  lucky_draw         BOOLEAN NOT NULL DEFAULT FALSE,
+  campaign_id        TEXT NOT NULL DEFAULT 'great-money-challenge',
+  lead_source        TEXT NOT NULL DEFAULT 'Great Money Challenge',
+  attribution        JSONB NOT NULL DEFAULT '{}'::jsonb,
+  zoho_status        TEXT NOT NULL DEFAULT 'pending',
+  zoho_id            TEXT,
+  zoho_error         TEXT,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS wealth_blueprint_created_at_idx ON wealth_blueprint_registrations (created_at DESC);
