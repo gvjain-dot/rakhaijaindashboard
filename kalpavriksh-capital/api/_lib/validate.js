@@ -140,6 +140,18 @@ function leadUtm(raw) {
   return UTM_PATTERN.test(text) ? text : '';
 }
 
+/** Checks a country code and number together. Returns { countryCode, digits } or { error }. */
+function checkPhone(rawCode, rawPhone) {
+  const countryCode = typeof rawCode === 'string' ? rawCode.trim() : '';
+  if (!COUNTRY_CODE_PATTERN.test(countryCode)) return { error: 'Please choose a country code.' };
+  if (countryCode === INDIA_COUNTRY_CODE) {
+    const digits = normalizeIndianMobile(rawPhone);
+    return digits ? { countryCode, digits } : { error: INDIAN_PHONE_MESSAGE };
+  }
+  const digits = internationalDigits(rawPhone);
+  return digits ? { countryCode, digits } : { error: 'Please enter a valid phone number.' };
+}
+
 /**
  * Validates a public lead-form payload (all five fields are required). Returns { value } or { error }.
  */
@@ -152,8 +164,11 @@ function validateLead(input) {
   const email = validateEmail(input.email);
   if (!email) return { error: 'Please enter a valid email address.' };
 
-  const phone = normalizeIndianMobile(input.phone);
-  if (!phone) return { error: INDIAN_PHONE_MESSAGE };
+  const countryCode = input.countryCode === undefined ? INDIA_COUNTRY_CODE : input.countryCode;
+  const phoneResult = checkPhone(countryCode, input.phone);
+  if (phoneResult.error) return phoneResult;
+  // Indian numbers are kept as the bare 10 digits (as before); other countries keep their code.
+  const phone = phoneResult.countryCode === INDIA_COUNTRY_CODE ? phoneResult.digits : `${phoneResult.countryCode} ${phoneResult.digits}`;
 
   const designation = typeof input.designation === 'string' ? input.designation.trim() : '';
   if (!designation || designation.length > MAX_TEXT_LENGTH) return { error: 'Please enter your designation.' };
@@ -209,12 +224,9 @@ function validateBlueprint(input) {
   const email = validateEmail(input.email);
   if (!email) return { error: 'Please enter a valid email address.' };
 
-  const countryCode = typeof input.countryCode === 'string' ? input.countryCode.trim() : '';
-  if (!COUNTRY_CODE_PATTERN.test(countryCode)) return { error: 'Please choose a country code.' };
-
-  // Indian numbers must be 10-digit mobiles; other countries keep a general digit-count check.
-  const phone = countryCode === INDIA_COUNTRY_CODE ? normalizeIndianMobile(input.phone) : internationalDigits(input.phone);
-  if (!phone) return { error: countryCode === INDIA_COUNTRY_CODE ? INDIAN_PHONE_MESSAGE : 'Please enter a valid phone number.' };
+  const phoneResult = checkPhone(input.countryCode, input.phone);
+  if (phoneResult.error) return phoneResult;
+  const { countryCode, digits: phone } = phoneResult;
 
   if (input.privacyAcknowledged !== true) return { error: 'Please confirm you have read the privacy notice.' };
 

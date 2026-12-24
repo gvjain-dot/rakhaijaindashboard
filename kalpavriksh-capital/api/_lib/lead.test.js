@@ -81,6 +81,15 @@ test('validateLead accepts only 10-digit Indian mobiles and stores the bare digi
   });
 });
 
+test('validateLead accepts other countries with a general digit check and keeps the code', () => {
+  assert.equal(validateLead({ ...valid, countryCode: '+971', phone: '50 123 4567' }).value.phone, '+971 501234567');
+  assert.equal(validateLead({ ...valid, countryCode: '+91', phone: '9033251314' }).value.phone, '9033251314');
+  assert.ok(validateLead({ ...valid, countryCode: '+971', phone: '12' }).error);
+  assert.ok(validateLead({ ...valid, countryCode: '+971', phone: '5012a3' }).error);
+  assert.ok(validateLead({ ...valid, countryCode: 'abc', phone: '9033251314' }).error);
+  assert.ok(validateLead({ ...valid, countryCode: '+91', phone: '5033251314' }).error);
+});
+
 test('validateLead rejects malformed email addresses', () => {
   ['a@b', 'a..b@example.com', 'a@exam_ple.com', 'a@example.c', '@example.com', 'a b@example.com', 'a@-example.com'].forEach((email) => {
     assert.ok(validateLead({ ...valid, email }).error, email);

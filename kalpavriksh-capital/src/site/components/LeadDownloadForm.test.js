@@ -14,6 +14,8 @@ beforeEach(() => {
 });
 afterEach(() => clickSpy.mockRestore());
 
+const chooseIndia = () => fireEvent.change(screen.getByLabelText(/country code/i), { target: { value: '+91' } });
+
 const fill = () => {
   fireEvent.change(screen.getByLabelText(/name/i), { target: { value: 'Asha Patel' } });
   fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'asha@example.com' } });
@@ -25,6 +27,7 @@ const fill = () => {
 test('submits the lead then downloads the PDF automatically', async () => {
   submitLead.mockResolvedValue({ saved: true });
   render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  chooseIndia();
   fill();
   fireEvent.click(screen.getByRole('button', { name: /download/i }));
 
@@ -32,6 +35,7 @@ test('submits the lead then downloads the PDF automatically', async () => {
   expect(submitLead).toHaveBeenCalledWith({
     name: 'Asha Patel',
     email: 'asha@example.com',
+    countryCode: '+91',
     phone: '9876543210',
     designation: 'Director',
     company: 'Acme Ltd',
@@ -107,8 +111,9 @@ test('the hidden trap field is not named or labelled like something browsers aut
   expect(container.querySelector('input[name="hp_field_do_not_fill"]')).not.toBeNull();
 });
 
-test('cleans a pasted number to 10 digits and limits the phone field to Indian mobiles', () => {
+test('cleans a pasted Indian number to 10 digits and limits the field to Indian mobiles', () => {
   render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  chooseIndia();
   const phone = screen.getByLabelText(/mobile/i);
   fireEvent.change(phone, { target: { value: '+91 98765-43210' } });
   expect(phone).toHaveValue('9876543210');
@@ -116,4 +121,20 @@ test('cleans a pasted number to 10 digits and limits the phone field to Indian m
   expect(phone).toHaveValue('12');
   expect(phone).toHaveAttribute('pattern', '[6-9][0-9]{9}');
   expect(phone).toHaveAttribute('maxlength', '10');
+});
+
+test('offers a country dropdown defaulting to the UAE, then India, and sends the chosen code', async () => {
+  submitLead.mockResolvedValue({ saved: true });
+  render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  const country = screen.getByLabelText(/country code/i);
+  expect(country).toHaveValue('+971');
+  const [first, second] = Array.from(country.options).map((option) => option.value);
+  expect([first, second]).toEqual(['+971', '+91']);
+  const phone = screen.getByLabelText(/mobile/i);
+  expect(phone).not.toHaveAttribute('pattern');
+  fill();
+  fireEvent.change(phone, { target: { value: '501234567' } });
+  fireEvent.click(screen.getByRole('button', { name: /download/i }));
+  await waitFor(() => expect(submitLead).toHaveBeenCalled());
+  expect(submitLead).toHaveBeenCalledWith(expect.objectContaining({ countryCode: '+971', phone: '501234567' }));
 });

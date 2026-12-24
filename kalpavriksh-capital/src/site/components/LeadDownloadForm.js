@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { submitLead } from '../../blog/api';
+import { COUNTRY_CODES, DEFAULT_CODE, INDIA_CODE } from '../countryCodes';
 import {
   UserIcon, MailIcon, PhoneIcon, BriefcaseIcon, BuildingIcon, CheckCircleIcon, SpinnerIcon,
 } from './leadFormIcons';
@@ -10,11 +11,42 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-gray-300 bg-white pl-10 pr-4 py-3 text-base transition-colors ' +
   'focus:outline-none focus:border-[#1E5631] focus:ring-2 focus:ring-[#1E5631]/30';
 
-/** Keeps only digits of what was typed or pasted, dropping a +91 / 91 / 0 prefix, capped at 10 digits. */
-export function cleanMobileInput(raw) {
+const MAX_INTERNATIONAL_DIGITS = 14;
+
+/**
+ * Keeps only the digits of what was typed or pasted. For India a +91 / 91 / 0 prefix is dropped and the
+ * number is capped at 10 digits; other countries are capped at 14.
+ */
+export function cleanMobileInput(raw, countryCode = DEFAULT_CODE) {
   const digits = String(raw).replace(/\D/g, '');
+  if (countryCode !== INDIA_CODE) return digits.slice(0, MAX_INTERNATIONAL_DIGITS);
   const withoutPrefix = digits.length > 10 ? digits.replace(/^(?:91|0)/, '') : digits;
   return withoutPrefix.slice(0, 10);
+}
+
+/** Country-code dropdown plus phone input, laid out as one field. */
+function PhoneField({ id, countryCode, phone, onCountryChange, onPhoneChange }) {
+  const isIndia = countryCode === INDIA_CODE;
+  return (
+    <div>
+      <label htmlFor={`${id}-phone`} className="block text-sm font-semibold mb-1.5 text-gray-800">Mobile number</label>
+      <div className="flex gap-2">
+        <select aria-label="Country code" value={countryCode} onChange={onCountryChange} autoComplete="tel-country-code"
+          className="w-28 shrink-0 rounded-lg border border-gray-300 bg-white px-2 py-3 text-base focus:outline-none focus:border-[#1E5631] focus:ring-2 focus:ring-[#1E5631]/30">
+          {COUNTRY_CODES.map((item) => <option key={item.iso} value={item.code}>{item.iso} {item.code}</option>)}
+        </select>
+        <div className="relative flex-1 min-w-0">
+          <span className="absolute inset-y-0 left-3 flex items-center text-gray-400 pointer-events-none">
+            <PhoneIcon className="w-5 h-5" />
+          </span>
+          <input id={`${id}-phone`} required type="tel" inputMode="numeric" autoComplete="tel-national" className={INPUT_CLASS}
+            placeholder={isIndia ? '10-digit mobile' : 'Phone number'} value={phone} onChange={onPhoneChange}
+            maxLength={isIndia ? 10 : MAX_INTERNATIONAL_DIGITS}
+            {...(isIndia ? { pattern: '[6-9][0-9]{9}', title: 'Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9' } : {})} />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Starts a browser download by clicking a temporary link. Same-origin files honour the `download` attribute. */
@@ -49,7 +81,7 @@ function Field({ id, label, icon: IconComponent, wide = false, ...inputProps }) 
  */
 export default function LeadDownloadForm({ pdfUrl, title = 'Download our free guide', description = '', benefits = [], onSuccess, TitleTag = 'h3', source = 'popup' }) {
   const id = useId();
-  const [fields, setFields] = useState({ name: '', email: '', phone: '', designation: '', company: '', website: '' });
+  const [fields, setFields] = useState({ name: '', email: '', countryCode: DEFAULT_CODE, phone: '', designation: '', company: '', website: '' });
   const [state, setState] = useState({ status: 'idle', message: '' });
   const sending = state.status === 'sending';
 
@@ -107,9 +139,9 @@ export default function LeadDownloadForm({ pdfUrl, title = 'Download our free gu
       <form onSubmit={handleSubmit} className="p-5 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <Field id={`${id}-name`} label="Name" icon={UserIcon} autoComplete="name" maxLength={100} {...bind('name')} />
         <Field id={`${id}-email`} label="Email" icon={MailIcon} type="email" autoComplete="email" {...bind('email')} />
-        <Field id={`${id}-phone`} label="Mobile number" icon={PhoneIcon} type="tel" inputMode="numeric" autoComplete="tel-national"
-          placeholder="10-digit Indian mobile" pattern="[6-9][0-9]{9}" maxLength={10}
-          title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9" {...bind('phone', cleanMobileInput)} />
+        <PhoneField id={id} countryCode={fields.countryCode} phone={fields.phone}
+          onCountryChange={(event) => setFields((current) => ({ ...current, countryCode: event.target.value, phone: cleanMobileInput(current.phone, event.target.value) }))}
+          onPhoneChange={(event) => setFields((current) => ({ ...current, phone: cleanMobileInput(event.target.value, current.countryCode) }))} />
         <Field id={`${id}-designation`} label="Designation" icon={BriefcaseIcon} autoComplete="organization-title"
           maxLength={200} {...bind('designation')} />
         <Field id={`${id}-company`} label="Company" icon={BuildingIcon} wide autoComplete="organization"

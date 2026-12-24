@@ -1,0 +1,37 @@
+/** Country codes offered next to the phone field. The UAE is first and the default, then India. */
+export const COUNTRY_CODES = [
+  { code: '+971', country: 'United Arab Emirates', iso: 'AE' },
+  { code: '+91', country: 'India', iso: 'IN' },
+  { code: '+966', country: 'Saudi Arabia', iso: 'SA' },
+  { code: '+974', country: 'Qatar', iso: 'QA' },
+  { code: '+965', country: 'Kuwait', iso: 'KW' },
+  { code: '+968', country: 'Oman', iso: 'OM' },
+  { code: '+973', country: 'Bahrain', iso: 'BH' },
+  { code: '+44', country: 'United Kingdom', iso: 'GB' },
+  { code: '+1', country: 'United States / Canada', iso: 'US' },
+  { code: '+65', country: 'Singapore', iso: 'SG' },
+  { code: '+852', country: 'Hong Kong', iso: 'HK' },
+  { code: '+61', country: 'Australia', iso: 'AU' },
+  { code: '+64', country: 'New Zealand', iso: 'NZ' },
+  { code: '+49', country: 'Germany', iso: 'DE' },
+  { code: '+33', country: 'France', iso: 'FR' },
+  { code: '+41', country: 'Switzerland', iso: 'CH' },
+  { code: '+31', country: 'Netherlands', iso: 'NL' },
+  { code: '+353', country: 'Ireland', iso: 'IE' },
+  { code: '+39', country: 'Italy', iso: 'IT' },
+  { code: '+34', country: 'Spain', iso: 'ES' },
+  { code: '+60', country: 'Malaysia', iso: 'MY' },
+  { code: '+66', country: 'Thailand', iso: 'TH' },
+  { code: '+62', country: 'Indonesia', iso: 'ID' },
+  { code: '+81', country: 'Japan', iso: 'JP' },
+  { code: '+86', country: 'China', iso: 'CN' },
+  { code: '+27', country: 'South Africa', iso: 'ZA' },
+  { code: '+254', country: 'Kenya', iso: 'KE' },
+  { code: '+94', country: 'Sri Lanka', iso: 'LK' },
+  { code: '+977', country: 'Nepal', iso: 'NP' },
+  { code: '+880', country: 'Bangladesh', iso: 'BD' },
+  { code: '+92', country: 'Pakistan', iso: 'PK' },
+];
+
+export const INDIA_CODE = '+91';
+export const DEFAULT_CODE = '+971';

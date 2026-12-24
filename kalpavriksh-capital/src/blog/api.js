@@ -56,8 +56,8 @@ export const fetchPost = (slug, signal, preview = '') =>
   request(`/posts/${encodeURIComponent(slug)}${toQuery({ preview })}`, { signal });
 export const subscribe = (email, source = '', website = '') =>
   request('/subscribe', { method: 'POST', body: { email, source, website } });
-export const submitLead = ({ name, email, phone, designation, company, website = '', source, utmSource }) =>
-  request('/lead', { method: 'POST', body: { name, email, phone, designation, company, website, source, utmSource } });
+export const submitLead = ({ name, email, countryCode, phone, designation, company, website = '', source, utmSource }) =>
+  request('/lead', { method: 'POST', body: { name, email, countryCode, phone, designation, company, website, source, utmSource } });
 // Counts one read. Best effort: a failure must never affect the reader, so errors are swallowed here.
 export const trackView = (slug) =>
   request('/track-view', { method: 'POST', body: { slug } }).catch(() => null);
