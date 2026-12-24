@@ -40,7 +40,7 @@ function Field({ id, label, icon: IconComponent, wide = false, ...inputProps }) 
  * The hidden "website" field is a honeypot: people never fill it, so a value means a bot and the
  * server quietly ignores the submission.
  */
-export default function LeadDownloadForm({ pdfUrl, title = 'Download our free guide', description = '', benefits = [], onSuccess, TitleTag = 'h3' }) {
+export default function LeadDownloadForm({ pdfUrl, title = 'Download our free guide', description = '', benefits = [], onSuccess, TitleTag = 'h3', source = 'popup' }) {
   const id = useId();
   const [fields, setFields] = useState({ name: '', email: '', phone: '', designation: '', company: '', website: '' });
   const [state, setState] = useState({ status: 'idle', message: '' });
@@ -53,7 +53,7 @@ export default function LeadDownloadForm({ pdfUrl, title = 'Download our free gu
     event.preventDefault();
     setState({ status: 'sending', message: '' });
     try {
-      await submitLead(fields);
+      await submitLead({ ...fields, source, utmSource: new URLSearchParams(window.location.search).get('utm_source') || '' });
       startDownload(pdfUrl);
       setState({ status: 'done', message: '' });
       if (onSuccess) onSuccess();

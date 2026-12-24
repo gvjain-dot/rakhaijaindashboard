@@ -12,7 +12,7 @@ function parseId(raw) {
 
 async function listLeads(sql, req, res) {
   const rows = await sql`
-    SELECT id, name, email, phone, designation, company, created_at
+    SELECT id, name, email, phone, designation, company, source, utm_source, created_at
     FROM leads
     ORDER BY created_at DESC
     LIMIT ${MAX_ROWS}`;

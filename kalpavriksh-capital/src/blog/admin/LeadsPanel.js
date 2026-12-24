@@ -10,6 +10,8 @@ const CSV_COLUMNS = [
   { key: 'phone', label: 'Phone' },
   { key: 'designation', label: 'Designation' },
   { key: 'company', label: 'Company' },
+  { key: 'source', label: 'Source' },
+  { key: 'utm_source', label: 'UTM source' },
   { key: 'created_at', label: 'Date' },
 ];
 const SERIF = 'kj-serif';
@@ -55,7 +57,7 @@ export default function LeadsPanel({ token, onUnauthorized, notify }) {
       state.rows.filter(
         (row) =>
           !query ||
-          `${row.name} ${row.email} ${row.phone} ${row.designation} ${row.company}`.toLowerCase().includes(query)
+          `${row.name} ${row.email} ${row.phone} ${row.designation} ${row.company} ${row.source} ${row.utm_source}`.toLowerCase().includes(query)
       ),
     [state.rows, query]
   );
@@ -131,7 +133,9 @@ export default function LeadsPanel({ token, onUnauthorized, notify }) {
                     <p className="truncate text-sm font-bold text-[#1E5631]">{row.name}</p>
                     <p className="truncate text-xs text-[#6B7280]">{row.designation}, {row.company}</p>
                     <p className="truncate text-xs text-[#6B7280]">{row.email} · {row.phone}</p>
-                    <p className="text-xs text-[#6B7280]">{formatDate(row.created_at)}</p>
+                    <p className="text-xs text-[#6B7280]">
+                      {formatDate(row.created_at)} · {row.source || 'popup'}{row.utm_source ? ` · utm: ${row.utm_source}` : ''}
+                    </p>
                   </div>
                   <button type="button" onClick={() => setPending(row)} aria-label={`Remove ${row.email}`} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">
                     Remove

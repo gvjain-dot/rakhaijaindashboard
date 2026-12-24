@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS subscribers (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS subscribers_email_idx ON subscribers (lower(email));
 
--- Added by db/migrations/005_leads.sql and 006_leads_designation_company.sql
+-- Added by db/migrations/005_leads.sql, 006_leads_designation_company.sql and 008_leads_source.sql
 CREATE TABLE IF NOT EXISTS leads (
   id          SERIAL PRIMARY KEY,
   name        TEXT NOT NULL,
@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS leads (
   phone       TEXT,
   designation TEXT NOT NULL DEFAULT '',
   company     TEXT NOT NULL DEFAULT '',
+  source      TEXT NOT NULL DEFAULT 'popup',
+  utm_source  TEXT NOT NULL DEFAULT '',
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS leads_created_at_idx ON leads (created_at DESC);

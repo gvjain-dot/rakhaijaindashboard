@@ -47,8 +47,9 @@ module.exports = async function handler(req, res) {
   try {
     const sql = getSql();
     await sql`
-      INSERT INTO leads (name, email, phone, designation, company)
-      VALUES (${value.name}, ${value.email}, ${value.phone}, ${value.designation}, ${value.company})`;
+      INSERT INTO leads (name, email, phone, designation, company, source, utm_source)
+      VALUES (${value.name}, ${value.email}, ${value.phone}, ${value.designation}, ${value.company},
+              ${value.source}, ${value.utmSource})`;
     return send(res, 200, { saved: true });
   } catch (err) {
     return serverError(res, err);

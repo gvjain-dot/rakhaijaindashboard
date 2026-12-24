@@ -55,7 +55,21 @@ test('validateLead normalises a good submission', () => {
     phone: '+91 98765 43210',
     designation: 'Director',
     company: 'Acme Ltd',
+    source: 'popup',
+    utmSource: '',
   });
+});
+
+test('validateLead keeps a known source and a clean utm_source', () => {
+  const result = validateLead({ ...valid, source: 'family-file-page', utmSource: ' qr ' });
+  assert.equal(result.value.source, 'family-file-page');
+  assert.equal(result.value.utmSource, 'qr');
+});
+
+test('validateLead falls back for an unknown source and drops an unsafe utm_source', () => {
+  assert.equal(validateLead({ ...valid, source: 'evil' }).value.source, 'popup');
+  assert.equal(validateLead({ ...valid, utmSource: '<script>' }).value.utmSource, '');
+  assert.equal(validateLead({ ...valid, utmSource: 'a'.repeat(51) }).value.utmSource, '');
 });
 
 test('validateLead rejects a missing or invalid field', () => {

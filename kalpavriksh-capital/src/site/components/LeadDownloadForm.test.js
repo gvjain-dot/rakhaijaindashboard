@@ -36,6 +36,8 @@ test('submits the lead then downloads the PDF automatically', async () => {
     designation: 'Director',
     company: 'Acme Ltd',
     website: '',
+    source: 'popup',
+    utmSource: '',
   });
   expect(await screen.findByRole('status')).toHaveTextContent(/thank you/i);
 });
@@ -84,4 +86,16 @@ test('offers a manual link in case the automatic download is blocked', async () 
 
   const link = await screen.findByRole('link', { name: /download again/i });
   expect(link).toHaveAttribute('href', PDF_URL);
+});
+
+test('sends the given source and the utm_source from the address', async () => {
+  window.history.pushState({}, '', '/?utm_source=qr');
+  submitLead.mockResolvedValue({ saved: true });
+  render(<LeadDownloadForm pdfUrl={PDF_URL} source="family-file-page" />);
+  fill();
+  fireEvent.click(screen.getByRole('button', { name: /download/i }));
+
+  await waitFor(() => expect(submitLead).toHaveBeenCalled());
+  expect(submitLead).toHaveBeenCalledWith(expect.objectContaining({ source: 'family-file-page', utmSource: 'qr' }));
+  window.history.pushState({}, '', '/');
 });

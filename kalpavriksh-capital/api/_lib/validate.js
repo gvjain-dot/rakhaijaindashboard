@@ -115,6 +115,19 @@ const MAX_PHONE_LENGTH = 20;
 const MAX_TEXT_LENGTH = 200; // designation and company
 const PHONE_PATTERN = /^\+?[0-9][0-9\s\-()]{5,}$/;
 
+const LEAD_SOURCES = ['popup', 'family-file-page'];
+const DEFAULT_LEAD_SOURCE = 'popup';
+const UTM_PATTERN = /^[A-Za-z0-9_.-]{1,50}$/;
+
+/** Where the form was filled: only known places are kept, so a visitor cannot store arbitrary text. */
+const leadSource = (raw) => (LEAD_SOURCES.includes(raw) ? raw : DEFAULT_LEAD_SOURCE);
+
+/** The utm_source from the page address, or '' when absent or not a plain short token. */
+function leadUtm(raw) {
+  const text = typeof raw === 'string' ? raw.trim() : '';
+  return UTM_PATTERN.test(text) ? text : '';
+}
+
 /**
  * Validates a public lead-form payload (all five fields are required). Returns { value } or { error }.
  */
@@ -138,7 +151,7 @@ function validateLead(input) {
   const company = typeof input.company === 'string' ? input.company.trim() : '';
   if (!company || company.length > MAX_TEXT_LENGTH) return { error: 'Please enter your company.' };
 
-  return { value: { name, email, phone, designation, company } };
+  return { value: { name, email, phone, designation, company, source: leadSource(input.source), utmSource: leadUtm(input.utmSource) } };
 }
 
 const MIN_NAME_LENGTH = 2;

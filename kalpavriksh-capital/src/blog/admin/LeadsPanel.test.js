@@ -11,7 +11,7 @@ jest.mock('../api', () => ({
 }));
 
 const ROWS = [
-  { id: 1, name: 'Asha Patel', email: 'asha@example.com', phone: '+91 98765 43210', designation: 'Director', company: 'Acme Ltd', created_at: '2026-06-10T00:00:00Z' },
+  { id: 1, name: 'Asha Patel', email: 'asha@example.com', phone: '+91 98765 43210', designation: 'Director', company: 'Acme Ltd', source: 'family-file-page', utm_source: 'qr', created_at: '2026-06-10T00:00:00Z' },
   { id: 2, name: 'Ravi Shah', email: 'ravi@sample.org', phone: '+91 91111 22222', designation: 'CFO', company: 'Globex', created_at: '2026-06-11T00:00:00Z' },
 ];
 
@@ -33,6 +33,8 @@ test('lists each lead with name, email and phone', async () => {
   expect(screen.getByText(/98765 43210/)).toBeInTheDocument();
   expect(screen.getByText(/Director/)).toBeInTheDocument();
   expect(screen.getByText(/Acme Ltd/)).toBeInTheDocument();
+  expect(screen.getByText(/family-file-page/)).toBeInTheDocument();
+  expect(screen.getByText(/utm: qr/)).toBeInTheDocument();
   expect(screen.getByText('Ravi Shah')).toBeInTheDocument();
 });
 
