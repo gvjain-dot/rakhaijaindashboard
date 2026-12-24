@@ -70,7 +70,7 @@ function prerender(buildDir) {
   routes.pages.filter((page) => page.path !== '/').forEach((page) => {
     const detail = SERVICE_DETAILS[page.key];
     const jsonLd = buildStructuredData(page, { detail, faqs: page.key === 'faqs' ? faqs : detail?.faqs });
-    const html = fillShell(shell, { page, body: renderPath(page.path), jsonLd });
+    const html = fillShell(shell, { page, body: renderPath(page.path), jsonLd, noindex: Boolean(page.noindex) });
     write(path.join(buildDir, page.path.slice(1), 'index.html'), html);
   });
 

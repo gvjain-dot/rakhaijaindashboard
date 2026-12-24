@@ -4,7 +4,7 @@ const { siteUrl, escapeXml } = require('./_lib/site');
 const { pages } = require('../src/site/routes.json');
 
 const STATIC_PATHS = [
-  ...pages.map((page) => ({
+  ...pages.filter((page) => !page.noindex).map((page) => ({
     path: page.path,
     priority: page.path === '/' ? '1.0' : page.service || page.key === 'services' ? '0.8' : '0.6',
     changefreq: page.path === '/' ? 'weekly' : 'monthly',

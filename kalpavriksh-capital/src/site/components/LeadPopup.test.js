@@ -41,6 +41,12 @@ test('is hidden at first and opens after 5 seconds', () => {
   expect(screen.getByLabelText(/^name/i)).toBeInTheDocument();
 });
 
+test('never opens on the standalone download page', () => {
+  renderAt('/family-continuity-affairs-file');
+  advance(SHOW_DELAY_MS * 2);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
 test('never opens on the admin pages', () => {
   renderAt('/admin');
   advance(SHOW_DELAY_MS * 2);

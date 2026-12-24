@@ -111,6 +111,14 @@
       "label": "Disclosures",
       "title": "Disclosures & Regulatory Information | Kalpvriksh Global",
       "description": "AMFI registration, services by country, conflicts of interest, privacy and website disclaimers for Kalpvriksh Global."
+    },
+    {
+      "key": "family-file",
+      "path": "/family-continuity-affairs-file",
+      "label": "Family Continuity & Affairs File",
+      "title": "Free Family Continuity & Affairs File | Kalpvriksh Global",
+      "description": "Download your free fillable Family Continuity & Affairs File and keep everything your family needs to know organised in one place.",
+      "noindex": true
     }
   ]
 }

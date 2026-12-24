@@ -27,7 +27,7 @@ async function sitemap() {
 test('lists every site page, the blog list and published articles', async () => {
   const res = await sitemap();
   assert.equal(res.statusCode, 200);
-  [...routes.pages.map((page) => page.path), '/blogs', '/blogs/asset-allocation-101'].forEach((path) => {
+  [...routes.pages.filter((page) => !page.noindex).map((page) => page.path), '/blogs', '/blogs/asset-allocation-101'].forEach((path) => {
     assert.ok(res.body.includes(`<loc>${routes.siteUrl}${path}</loc>`), `missing ${path}`);
   });
 });
@@ -35,4 +35,11 @@ test('lists every site page, the blog list and published articles', async () => 
 test('leaves out the old address that only redirects', async () => {
   const res = await sitemap();
   assert.ok(!res.body.includes(`<loc>${routes.siteUrl}/asset-allocation</loc>`));
+});
+
+test('leaves out pages marked noindex', async () => {
+  const res = await sitemap();
+  routes.pages.filter((page) => page.noindex).forEach((page) => {
+    assert.ok(!res.body.includes(`<loc>${routes.siteUrl}${page.path}</loc>`), `${page.path} should not be listed`);
+  });
 });

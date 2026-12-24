@@ -5,6 +5,7 @@ import AboutPage from './site/pages/AboutPage';
 import BookSummariesPage from './site/pages/BookSummariesPage';
 import ContactPage from './site/pages/ContactPage';
 import DisclosuresPage from './site/pages/DisclosuresPage';
+import FamilyFilePage from './site/pages/FamilyFilePage';
 import FaqsPage from './site/pages/FaqsPage';
 import HomePage from './site/pages/HomePage';
 import NotFoundPage from './site/pages/NotFoundPage';
@@ -25,6 +26,7 @@ const PAGE_COMPONENTS = {
   testimonials: TestimonialsPage,
   'book-summaries': BookSummariesPage,
   disclosures: DisclosuresPage,
+  'family-file': FamilyFilePage,
 };
 
 const NOT_FOUND = {

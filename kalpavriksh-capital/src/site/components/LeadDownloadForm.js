@@ -40,7 +40,7 @@ function Field({ id, label, icon: IconComponent, wide = false, ...inputProps }) 
  * The hidden "website" field is a honeypot: people never fill it, so a value means a bot and the
  * server quietly ignores the submission.
  */
-export default function LeadDownloadForm({ pdfUrl, title = 'Download our free guide', description = '', benefits = [], onSuccess }) {
+export default function LeadDownloadForm({ pdfUrl, title = 'Download our free guide', description = '', benefits = [], onSuccess, TitleTag = 'h3' }) {
   const id = useId();
   const [fields, setFields] = useState({ name: '', email: '', phone: '', designation: '', company: '', website: '' });
   const [state, setState] = useState({ status: 'idle', message: '' });
@@ -81,7 +81,7 @@ export default function LeadDownloadForm({ pdfUrl, title = 'Download our free gu
   return (
     <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-500 overflow-hidden">
       <div className="px-5 sm:px-8 py-6 sm:py-8 text-white text-center" style={{ backgroundColor: BRAND_GREEN }}>
-        <h3 className="text-xl sm:text-2xl font-bold leading-snug">{title}</h3>
+        <TitleTag className="text-xl sm:text-2xl font-bold leading-snug">{title}</TitleTag>
         <div className="w-16 h-1 rounded-full mx-auto mt-3" style={{ backgroundColor: BRAND_GOLD }} />
         {description && <p className="mt-4 text-sm sm:text-base text-white/90 max-w-2xl mx-auto">{description}</p>}
         {benefits.length > 0 && (

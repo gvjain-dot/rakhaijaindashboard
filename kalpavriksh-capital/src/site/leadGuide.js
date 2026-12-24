@@ -8,3 +8,5 @@ export const GUIDE_BENEFITS = [
   'Make things easy for loved ones',
   'Interactive, fillable PDF',
 ];
+// The standalone download page (the QR code points here); the popup is not shown on it.
+export const GUIDE_PAGE_PATH = '/family-continuity-affairs-file';

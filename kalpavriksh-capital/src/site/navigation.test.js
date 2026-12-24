@@ -6,7 +6,7 @@ const PDF_PATHS = [
   '/insurance-planning', '/income-tax-planning', '/estate-planning', '/financial-learning-academy',
   '/faqs', '/contact-us',
 ];
-const EXTRA_PATHS = ['/workshops', '/testimonials', '/book-summaries', '/disclosures'];
+const EXTRA_PATHS = ['/workshops', '/testimonials', '/book-summaries', '/disclosures', '/family-continuity-affairs-file'];
 
 test('defines every page from the SEO recommendation and the existing sections', () => {
   const paths = routes.pages.map((page) => page.path);

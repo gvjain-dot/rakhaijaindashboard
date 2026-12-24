@@ -42,8 +42,10 @@ test('writes each page with its own head tags and visible content', () => {
     const html = read(page.path.slice(1), 'index.html');
     const url = `${routes.siteUrl}${page.path}`;
     assert.equal(count(html, /<title>/g), 1, page.path);
-    assert.equal(count(html, /rel="canonical"/g), 1, page.path);
-    assert.ok(html.includes(`<link rel="canonical" href="${url}" />`), page.path);
+    // A noindex page deliberately has no canonical; it must say noindex instead.
+    assert.equal(count(html, /rel="canonical"/g), page.noindex ? 0 : 1, page.path);
+    if (page.noindex) assert.ok(html.includes('content="noindex, follow"'), page.path);
+    else assert.ok(html.includes(`<link rel="canonical" href="${url}" />`), page.path);
     assert.ok(html.includes(`<meta property="og:url" content="${url}" />`), page.path);
     assert.equal(count(html, /name="description"/g), 1, page.path);
     assert.equal(count(html, /<h1[\s>]/g), 1, page.path);

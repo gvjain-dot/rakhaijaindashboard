@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import LeadDownloadForm from './LeadDownloadForm';
-import { GUIDE_BENEFITS, GUIDE_DESCRIPTION, GUIDE_PDF_URL, GUIDE_TITLE } from '../leadGuide';
+import { GUIDE_BENEFITS, GUIDE_PAGE_PATH, GUIDE_DESCRIPTION, GUIDE_PDF_URL, GUIDE_TITLE } from '../leadGuide';
 
 const SHOW_DELAY_MS = 5000;
 const SUBMITTED_HIDE_MS = 30 * 24 * 60 * 60 * 1000; // after a submit, stay away for 30 days
@@ -31,12 +31,13 @@ export default function LeadPopup() {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
   const isAdmin = pathname.startsWith('/admin');
+  const hidden = isAdmin || pathname === GUIDE_PAGE_PATH;
 
   useEffect(() => {
-    if (isAdmin || alreadyHandled()) return undefined;
+    if (hidden || alreadyHandled()) return undefined;
     const timer = setTimeout(() => setOpen(true), SHOW_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [isAdmin]);
+  }, [hidden]);
 
   const close = useCallback(() => {
     writeStorage(window.sessionStorage, CLOSED_KEY, '1');
@@ -60,7 +61,7 @@ export default function LeadPopup() {
     };
   }, [open, close]);
 
-  if (!open || isAdmin) return null;
+  if (!open || hidden) return null;
 
   return (
     <div data-testid="lead-popup-backdrop" className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F2818]/60 p-3 sm:p-6">
