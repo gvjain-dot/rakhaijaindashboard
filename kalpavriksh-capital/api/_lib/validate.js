@@ -165,7 +165,16 @@ function validateLead(input) {
 }
 
 const MIN_NAME_LENGTH = 2;
+const COUNTRY_CODE_PATTERN = /^\+\d{1,4}$/;
 const INDIA_COUNTRY_CODE = '+91';
+const MIN_PHONE_DIGITS = 6;
+const MAX_PHONE_DIGITS = 14;
+
+/** Digits of a non-Indian number (spaces, dashes, brackets allowed), or null when the length is implausible. */
+function internationalDigits(raw) {
+  const digits = typeof raw === 'string' ? raw.replace(/[\s()-]/g, '') : '';
+  return /^\d+$/.test(digits) && digits.length >= MIN_PHONE_DIGITS && digits.length <= MAX_PHONE_DIGITS ? digits : null;
+}
 const MAX_ATTRIBUTION_KEYS = 10;
 const MAX_ATTRIBUTION_KEY_LENGTH = 50;
 const MAX_ATTRIBUTION_VALUE_LENGTH = 200;
@@ -201,10 +210,11 @@ function validateBlueprint(input) {
   if (!email) return { error: 'Please enter a valid email address.' };
 
   const countryCode = typeof input.countryCode === 'string' ? input.countryCode.trim() : '';
-  if (countryCode !== INDIA_COUNTRY_CODE) return { error: 'Only Indian mobile numbers (+91) are accepted.' };
+  if (!COUNTRY_CODE_PATTERN.test(countryCode)) return { error: 'Please choose a country code.' };
 
-  const phone = normalizeIndianMobile(input.phone);
-  if (!phone) return { error: INDIAN_PHONE_MESSAGE };
+  // Indian numbers must be 10-digit mobiles; other countries keep a general digit-count check.
+  const phone = countryCode === INDIA_COUNTRY_CODE ? normalizeIndianMobile(input.phone) : internationalDigits(input.phone);
+  if (!phone) return { error: countryCode === INDIA_COUNTRY_CODE ? INDIAN_PHONE_MESSAGE : 'Please enter a valid phone number.' };
 
   if (input.privacyAcknowledged !== true) return { error: 'Please confirm you have read the privacy notice.' };
 

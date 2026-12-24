@@ -68,13 +68,20 @@ test('validateBlueprint normalises a good submission', () => {
   assert.deepEqual(value.attribution, { utm_source: 'qr' });
 });
 
+test('validateBlueprint keeps other countries but holds India to 10-digit mobiles', () => {
+  const uae = validateBlueprint({ ...valid, countryCode: '+971', phone: '50 123 4567' });
+  assert.equal(uae.value.countryCode, '+971');
+  assert.equal(uae.value.phone, '501234567');
+  assert.ok(validateBlueprint({ ...valid, countryCode: '+91', phone: '123456' }).error);
+});
+
 test('validateBlueprint rejects bad fields', () => {
   assert.ok(validateBlueprint({ ...valid, fullName: 'A' }).error);
   assert.ok(validateBlueprint({ ...valid, email: 'nope' }).error);
   assert.ok(validateBlueprint({ ...valid, phone: '12ab' }).error);
   assert.ok(validateBlueprint({ ...valid, phone: '123' }).error);
   assert.ok(validateBlueprint({ ...valid, countryCode: 'abc' }).error);
-  assert.ok(validateBlueprint({ ...valid, countryCode: '+971', phone: '501234567' }).error);
+  assert.ok(validateBlueprint({ ...valid, countryCode: '+971', phone: '123' }).error);
   assert.ok(validateBlueprint({ ...valid, phone: '5876543210' }).error);
   assert.ok(validateBlueprint({ ...valid, phone: '98765432101' }).error);
   assert.ok(validateBlueprint({ ...valid, privacyAcknowledged: false }).error);
