@@ -100,10 +100,12 @@ test('rejects invalid input without touching the database', async () => {
   assert.equal(calls.length, 0);
 });
 
-test('honeypot gets a fake success and stores nothing', async () => {
+test('honeypot gets a fake success and stores nothing', async (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
   const res = await submitLead({ ...valid, website: 'http://spam.example' });
   assert.equal(res.statusCode, 200);
   assert.equal(calls.length, 0);
+  assert.equal(warn.mock.callCount(), 1);
 });
 
 test('only POST is allowed', async () => {

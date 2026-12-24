@@ -99,3 +99,10 @@ test('sends the given source and the utm_source from the address', async () => {
   expect(submitLead).toHaveBeenCalledWith(expect.objectContaining({ source: 'family-file-page', utmSource: 'qr' }));
   window.history.pushState({}, '', '/');
 });
+
+test('the hidden trap field is not named or labelled like something browsers autofill', () => {
+  const { container } = render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  expect(container.querySelector('input[name="website"]')).toBeNull();
+  expect(screen.queryByLabelText(/website/i)).toBeNull();
+  expect(container.querySelector('input[name="hp_field_do_not_fill"]')).not.toBeNull();
+});

@@ -105,11 +105,12 @@ export default function LeadDownloadForm({ pdfUrl, title = 'Download our free gu
         <Field id={`${id}-company`} label="Company" icon={BuildingIcon} wide autoComplete="organization"
           maxLength={200} {...bind('company')} />
 
-        {/* Honeypot: off-screen and ignored by assistive tech. */}
+        {/* Honeypot: off-screen and ignored by assistive tech. Its name and label avoid words like "website"
+            that browsers and password managers autofill; it is still sent to the API as `website`. */}
         <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px' }}>
           <label>
-            Website
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" {...bind('website')} />
+            Leave this field empty
+            <input type="text" name="hp_field_do_not_fill" tabIndex={-1} autoComplete="off" {...bind('website')} />
           </label>
         </div>
 

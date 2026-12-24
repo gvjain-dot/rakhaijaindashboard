@@ -37,7 +37,11 @@ module.exports = async function handler(req, res) {
   if (!limiter.allow(clientIp(req))) return send(res, 429, null, 'Too many attempts. Please try again later.');
 
   const body = req.body && typeof req.body === 'object' ? req.body : {};
-  if (typeof body.website === 'string' && body.website.trim() !== '') return send(res, 200, { saved: true });
+  if (typeof body.website === 'string' && body.website.trim() !== '') {
+    // Logged (without any personal data) so a real visitor wrongly caught here shows up in the logs.
+    console.warn('lead: honeypot field was filled, submission ignored');
+    return send(res, 200, { saved: true });
+  }
 
   if (body.kind === BLUEPRINT_KIND) return saveBlueprint(body, res);
 
