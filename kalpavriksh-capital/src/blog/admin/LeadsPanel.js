@@ -126,24 +126,45 @@ export default function LeadsPanel({ token, onUnauthorized, notify }) {
               <p className="mx-auto mt-1 max-w-sm text-sm text-[#6B7280]">Submissions from the guide form will appear here.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#E2DDD4] overflow-hidden rounded-lg border border-[#E2DDD4] bg-white">
-              {visible.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-[#1E5631]">{row.name}</p>
-                    <p className="truncate text-xs text-[#6B7280]">{row.designation}, {row.company}</p>
-                    <p className="truncate text-xs text-[#6B7280]">{row.email} · {row.phone}</p>
-                    <p className="text-xs text-[#6B7280]">
-                      {formatDate(row.created_at)} · {row.source || 'popup'}{row.utm_source ? ` · utm: ${row.utm_source}` : ''}
-                    </p>
-                  </div>
-                  <button type="button" onClick={() => setPending(row)} aria-label={`Remove ${row.email}`} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">
-                    Remove
-                  </button>
-                </li>
-              ))}
-              {visible.length === 0 && <li className="px-4 py-6 text-center text-sm text-[#6B7280]">No leads match your search.</li>}
-            </ul>
+            <div className="max-h-[70vh] overflow-auto rounded-lg border border-[#E2DDD4] bg-white">
+              <table className="min-w-full border-collapse text-sm">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Name</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Email</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Phone</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Designation</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Company</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Source</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">UTM source</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Date</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2DDD4]">
+                  {visible.map((row) => (
+                    <tr key={row.id}>
+                      <td className="whitespace-nowrap px-4 py-3 font-bold text-[#1E5631]">{row.name}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.email}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.phone}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.designation}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.company}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.source || 'popup'}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.utm_source || '-'}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{formatDate(row.created_at)}</td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <button type="button" onClick={() => setPending(row)} aria-label={`Remove ${row.email}`} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {visible.length === 0 && (
+                    <tr><td colSpan={9} className="px-4 py-6 text-center text-[#6B7280]">No leads match your search.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

@@ -38,12 +38,6 @@ function downloadCsv(rows) {
   URL.revokeObjectURL(url);
 }
 
-function Badge({ children }) {
-  return (
-    <span className="rounded-full bg-[#EEF3EF] px-2 py-0.5 text-[11px] font-semibold text-[#1E5631]">{children}</span>
-  );
-}
-
 /** Admin tab: people who registered for My Wealth Blueprint in the Money Challenge, with search, delete and CSV export. */
 export default function WealthBlueprintPanel({ token, onUnauthorized, notify }) {
   const [state, setState] = useState({ status: 'loading', rows: [], error: '' });
@@ -142,25 +136,43 @@ export default function WealthBlueprintPanel({ token, onUnauthorized, notify }) 
               <p className="mx-auto mt-1 max-w-sm text-sm text-[#6B7280]">Registrations from the Money Challenge will appear here.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#E2DDD4] overflow-hidden rounded-lg border border-[#E2DDD4] bg-white">
-              {visible.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-[#1E5631]">{row.full_name}</p>
-                    <p className="truncate text-xs text-[#6B7280]">{row.email} · {row.phone_full}</p>
-                    <p className="text-xs text-[#6B7280]">{formatDate(row.created_at)}</p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {row.marketing_consent && <Badge>Newsletter</Badge>}
-                      {row.lucky_draw && <Badge>Lucky draw</Badge>}
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => setPending(row)} aria-label={`Remove ${row.email}`} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">
-                    Remove
-                  </button>
-                </li>
-              ))}
-              {visible.length === 0 && <li className="px-4 py-6 text-center text-sm text-[#6B7280]">No registrations match your search.</li>}
-            </ul>
+            <div className="max-h-[70vh] overflow-auto rounded-lg border border-[#E2DDD4] bg-white">
+              <table className="min-w-full border-collapse text-sm">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Name</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Email</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Phone</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Newsletter</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Lucky draw</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Source</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Date</th>
+                    <th scope="col" className="whitespace-nowrap bg-[#EEF3EF] px-4 py-3 text-left text-xs font-bold uppercase tracking-wide text-[#1E5631]">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2DDD4]">
+                  {visible.map((row) => (
+                    <tr key={row.id}>
+                      <td className="whitespace-nowrap px-4 py-3 font-bold text-[#1E5631]">{row.full_name}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.email}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.phone_full}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.marketing_label}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.lucky_draw_label}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{row.lead_source}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-[#374151]">{formatDate(row.created_at)}</td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <button type="button" onClick={() => setPending(row)} aria-label={`Remove ${row.email}`} className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-50">
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {visible.length === 0 && (
+                    <tr><td colSpan={8} className="px-4 py-6 text-center text-[#6B7280]">No registrations match your search.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

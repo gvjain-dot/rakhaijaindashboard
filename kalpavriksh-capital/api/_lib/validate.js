@@ -20,7 +20,10 @@ const MAX_TAG_LENGTH = 30;
 const MIN_PUBLISH_YEAR = 2000;
 const MAX_PUBLISH_YEAR = 2100;
 const MAX_EMAIL_LENGTH = 254;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Local part: dot-separated runs of allowed characters (no leading, trailing or doubled dots).
+// Domain: dot-separated labels that start and end with a letter or digit, ending in a letters-only TLD of 2+.
+const EMAIL_PATTERN =
+  /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
 
 /** Only https URLs without embedded credentials are accepted. */
 function isHttpUrl(value) {
@@ -111,9 +114,18 @@ function validateEmail(value) {
 }
 
 const MAX_NAME_LENGTH = 100;
-const MAX_PHONE_LENGTH = 20;
+const MAX_PHONE_LENGTH = 20; // what the visitor may type, before cleaning
 const MAX_TEXT_LENGTH = 200; // designation and company
-const PHONE_PATTERN = /^\+?[0-9][0-9\s\-()]{5,}$/;
+const INDIAN_MOBILE_PATTERN = /^[6-9]\d{9}$/;
+const INDIAN_PHONE_MESSAGE = 'Please enter a valid 10-digit Indian mobile number.';
+
+/** The 10 digits of an Indian mobile number (spaces, dashes, +91, 91 or 0 prefix allowed), or null. */
+function normalizeIndianMobile(raw) {
+  if (typeof raw !== 'string' || raw.length > MAX_PHONE_LENGTH) return null;
+  const compact = raw.replace(/[\s()-]/g, '');
+  const digits = compact.replace(/^(?:\+91|91|0)(?=\d{10}$)/, '');
+  return INDIAN_MOBILE_PATTERN.test(digits) ? digits : null;
+}
 
 const LEAD_SOURCES = ['popup', 'family-file-page'];
 const DEFAULT_LEAD_SOURCE = 'popup';
@@ -140,10 +152,8 @@ function validateLead(input) {
   const email = validateEmail(input.email);
   if (!email) return { error: 'Please enter a valid email address.' };
 
-  const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
-  if (phone.length > MAX_PHONE_LENGTH || !PHONE_PATTERN.test(phone)) {
-    return { error: 'Please enter a valid phone number.' };
-  }
+  const phone = normalizeIndianMobile(input.phone);
+  if (!phone) return { error: INDIAN_PHONE_MESSAGE };
 
   const designation = typeof input.designation === 'string' ? input.designation.trim() : '';
   if (!designation || designation.length > MAX_TEXT_LENGTH) return { error: 'Please enter your designation.' };
@@ -155,9 +165,7 @@ function validateLead(input) {
 }
 
 const MIN_NAME_LENGTH = 2;
-const COUNTRY_CODE_PATTERN = /^\+\d{1,4}$/;
-const MIN_PHONE_DIGITS = 6;
-const MAX_PHONE_DIGITS = 14;
+const INDIA_COUNTRY_CODE = '+91';
 const MAX_ATTRIBUTION_KEYS = 10;
 const MAX_ATTRIBUTION_KEY_LENGTH = 50;
 const MAX_ATTRIBUTION_VALUE_LENGTH = 200;
@@ -193,12 +201,10 @@ function validateBlueprint(input) {
   if (!email) return { error: 'Please enter a valid email address.' };
 
   const countryCode = typeof input.countryCode === 'string' ? input.countryCode.trim() : '';
-  if (!COUNTRY_CODE_PATTERN.test(countryCode)) return { error: 'Please choose a country code.' };
+  if (countryCode !== INDIA_COUNTRY_CODE) return { error: 'Only Indian mobile numbers (+91) are accepted.' };
 
-  const phone = typeof input.phone === 'string' ? input.phone.replace(/[\s()-]/g, '') : '';
-  if (!/^\d+$/.test(phone) || phone.length < MIN_PHONE_DIGITS || phone.length > MAX_PHONE_DIGITS) {
-    return { error: 'Please enter a valid phone number.' };
-  }
+  const phone = normalizeIndianMobile(input.phone);
+  if (!phone) return { error: INDIAN_PHONE_MESSAGE };
 
   if (input.privacyAcknowledged !== true) return { error: 'Please confirm you have read the privacy notice.' };
 
@@ -295,6 +301,7 @@ module.exports = {
   validatePost,
   validateEmail,
   validateLead,
+  normalizeIndianMobile,
   validateBlueprint,
   parsePositiveInt,
   escapeLike,

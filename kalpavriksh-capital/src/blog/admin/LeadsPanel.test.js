@@ -33,9 +33,18 @@ test('lists each lead with name, email and phone', async () => {
   expect(screen.getByText(/98765 43210/)).toBeInTheDocument();
   expect(screen.getByText(/Director/)).toBeInTheDocument();
   expect(screen.getByText(/Acme Ltd/)).toBeInTheDocument();
-  expect(screen.getByText(/family-file-page/)).toBeInTheDocument();
-  expect(screen.getByText(/utm: qr/)).toBeInTheDocument();
   expect(screen.getByText('Ravi Shah')).toBeInTheDocument();
+});
+
+test('shows the leads in a table with column headings', async () => {
+  setup();
+  await screen.findByText('Asha Patel');
+  const headings = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
+  expect(headings).toEqual(['Name', 'Email', 'Phone', 'Designation', 'Company', 'Source', 'UTM source', 'Date', 'Action']);
+  const row = screen.getByText('Asha Patel').closest('tr');
+  expect(within(row).getByText('asha@example.com')).toBeInTheDocument();
+  expect(within(row).getByText('family-file-page')).toBeInTheDocument();
+  expect(within(row).getByText('qr')).toBeInTheDocument();
 });
 
 test('shows an empty state when there are no leads', async () => {

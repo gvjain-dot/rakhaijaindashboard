@@ -34,6 +34,17 @@ test('lists each registration with name, email and full phone number', async () 
   expect(screen.getByText('Ravi Shah')).toBeInTheDocument();
 });
 
+test('shows the registrations in a table with column headings', async () => {
+  setup();
+  await screen.findByText('Parth Soni');
+  const headings = screen.getAllByRole('columnheader').map((cell) => cell.textContent);
+  expect(headings).toEqual(['Name', 'Email', 'Phone', 'Newsletter', 'Lucky draw', 'Source', 'Date', 'Action']);
+  const row = screen.getByText('Ravi Shah').closest('tr');
+  expect(within(row).getByText('+91 9111122222')).toBeInTheDocument();
+  expect(within(row).getAllByText('No').length).toBe(1);
+  expect(within(row).getByText('Yes')).toBeInTheDocument();
+});
+
 test('shows the heading "Wealth Blueprint" and the count', async () => {
   setup();
   expect(await screen.findByText('2 registrations')).toBeInTheDocument();

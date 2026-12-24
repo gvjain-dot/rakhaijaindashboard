@@ -17,7 +17,7 @@ afterEach(() => clickSpy.mockRestore());
 const fill = () => {
   fireEvent.change(screen.getByLabelText(/name/i), { target: { value: 'Asha Patel' } });
   fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'asha@example.com' } });
-  fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+91 98765 43210' } });
+  fireEvent.change(screen.getByLabelText(/mobile/i), { target: { value: '9876543210' } });
   fireEvent.change(screen.getByLabelText(/designation/i), { target: { value: 'Director' } });
   fireEvent.change(screen.getByLabelText(/company/i), { target: { value: 'Acme Ltd' } });
 };
@@ -32,7 +32,7 @@ test('submits the lead then downloads the PDF automatically', async () => {
   expect(submitLead).toHaveBeenCalledWith({
     name: 'Asha Patel',
     email: 'asha@example.com',
-    phone: '+91 98765 43210',
+    phone: '9876543210',
     designation: 'Director',
     company: 'Acme Ltd',
     website: '',
@@ -105,4 +105,15 @@ test('the hidden trap field is not named or labelled like something browsers aut
   expect(container.querySelector('input[name="website"]')).toBeNull();
   expect(screen.queryByLabelText(/website/i)).toBeNull();
   expect(container.querySelector('input[name="hp_field_do_not_fill"]')).not.toBeNull();
+});
+
+test('cleans a pasted number to 10 digits and limits the phone field to Indian mobiles', () => {
+  render(<LeadDownloadForm pdfUrl={PDF_URL} />);
+  const phone = screen.getByLabelText(/mobile/i);
+  fireEvent.change(phone, { target: { value: '+91 98765-43210' } });
+  expect(phone).toHaveValue('9876543210');
+  fireEvent.change(phone, { target: { value: 'abc12' } });
+  expect(phone).toHaveValue('12');
+  expect(phone).toHaveAttribute('pattern', '[6-9][0-9]{9}');
+  expect(phone).toHaveAttribute('maxlength', '10');
 });

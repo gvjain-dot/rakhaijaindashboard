@@ -10,6 +10,13 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-gray-300 bg-white pl-10 pr-4 py-3 text-base transition-colors ' +
   'focus:outline-none focus:border-[#1E5631] focus:ring-2 focus:ring-[#1E5631]/30';
 
+/** Keeps only digits of what was typed or pasted, dropping a +91 / 91 / 0 prefix, capped at 10 digits. */
+export function cleanMobileInput(raw) {
+  const digits = String(raw).replace(/\D/g, '');
+  const withoutPrefix = digits.length > 10 ? digits.replace(/^(?:91|0)/, '') : digits;
+  return withoutPrefix.slice(0, 10);
+}
+
 /** Starts a browser download by clicking a temporary link. Same-origin files honour the `download` attribute. */
 function startDownload(url) {
   const link = document.createElement('a');
@@ -46,8 +53,9 @@ export default function LeadDownloadForm({ pdfUrl, title = 'Download our free gu
   const [state, setState] = useState({ status: 'idle', message: '' });
   const sending = state.status === 'sending';
 
-  const handleChange = (field) => (event) => setFields((current) => ({ ...current, [field]: event.target.value }));
-  const bind = (field) => ({ value: fields[field], onChange: handleChange(field) });
+  const handleChange = (field, clean = (value) => value) => (event) =>
+    setFields((current) => ({ ...current, [field]: clean(event.target.value) }));
+  const bind = (field, clean) => ({ value: fields[field], onChange: handleChange(field, clean) });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -99,7 +107,9 @@ export default function LeadDownloadForm({ pdfUrl, title = 'Download our free gu
       <form onSubmit={handleSubmit} className="p-5 sm:p-8 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
         <Field id={`${id}-name`} label="Name" icon={UserIcon} autoComplete="name" maxLength={100} {...bind('name')} />
         <Field id={`${id}-email`} label="Email" icon={MailIcon} type="email" autoComplete="email" {...bind('email')} />
-        <Field id={`${id}-phone`} label="Phone" icon={PhoneIcon} type="tel" autoComplete="tel" maxLength={20} {...bind('phone')} />
+        <Field id={`${id}-phone`} label="Mobile number" icon={PhoneIcon} type="tel" inputMode="numeric" autoComplete="tel-national"
+          placeholder="10-digit Indian mobile" pattern="[6-9][0-9]{9}" maxLength={10}
+          title="Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9" {...bind('phone', cleanMobileInput)} />
         <Field id={`${id}-designation`} label="Designation" icon={BriefcaseIcon} autoComplete="organization-title"
           maxLength={200} {...bind('designation')} />
         <Field id={`${id}-company`} label="Company" icon={BuildingIcon} wide autoComplete="organization"

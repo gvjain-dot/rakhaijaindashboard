@@ -47,8 +47,8 @@ const valid = {
   kind: 'wealth-blueprint',
   fullName: '  Parth   Soni ',
   email: 'Parth@Example.com',
-  countryCode: '+971',
-  phone: '501234567',
+  countryCode: '+91',
+  phone: '98765 43210',
   privacyAcknowledged: true,
   marketingConsent: true,
   luckyDrawEntry: false,
@@ -61,8 +61,8 @@ test('validateBlueprint normalises a good submission', () => {
   const { value } = validateBlueprint(valid);
   assert.equal(value.fullName, 'Parth Soni');
   assert.equal(value.email, 'parth@example.com');
-  assert.equal(value.countryCode, '+971');
-  assert.equal(value.phone, '501234567');
+  assert.equal(value.countryCode, '+91');
+  assert.equal(value.phone, '9876543210');
   assert.equal(value.marketingConsent, true);
   assert.equal(value.luckyDraw, false);
   assert.deepEqual(value.attribution, { utm_source: 'qr' });
@@ -74,6 +74,9 @@ test('validateBlueprint rejects bad fields', () => {
   assert.ok(validateBlueprint({ ...valid, phone: '12ab' }).error);
   assert.ok(validateBlueprint({ ...valid, phone: '123' }).error);
   assert.ok(validateBlueprint({ ...valid, countryCode: 'abc' }).error);
+  assert.ok(validateBlueprint({ ...valid, countryCode: '+971', phone: '501234567' }).error);
+  assert.ok(validateBlueprint({ ...valid, phone: '5876543210' }).error);
+  assert.ok(validateBlueprint({ ...valid, phone: '98765432101' }).error);
   assert.ok(validateBlueprint({ ...valid, privacyAcknowledged: false }).error);
   assert.ok(validateBlueprint(null).error);
 });

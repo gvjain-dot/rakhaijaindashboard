@@ -91,7 +91,7 @@ test('stays hidden for 30 days after a lead is submitted', async () => {
   advance(SHOW_DELAY_MS);
   fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: 'Asha Patel' } });
   fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'asha@example.com' } });
-  fireEvent.change(screen.getByLabelText(/phone/i), { target: { value: '+91 98765 43210' } });
+  fireEvent.change(screen.getByLabelText(/mobile/i), { target: { value: '9876543210' } });
   fireEvent.change(screen.getByLabelText(/designation/i), { target: { value: 'Director' } });
   fireEvent.change(screen.getByLabelText(/company/i), { target: { value: 'Acme Ltd' } });
   fireEvent.click(screen.getByRole('button', { name: /download/i }));

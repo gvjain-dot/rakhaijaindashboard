@@ -52,7 +52,7 @@ test('validateLead normalises a good submission', () => {
   assert.deepEqual(result.value, {
     name: 'Asha Patel',
     email: 'asha@example.com',
-    phone: '+91 98765 43210',
+    phone: '9876543210',
     designation: 'Director',
     company: 'Acme Ltd',
     source: 'popup',
@@ -70,6 +70,22 @@ test('validateLead falls back for an unknown source and drops an unsafe utm_sour
   assert.equal(validateLead({ ...valid, source: 'evil' }).value.source, 'popup');
   assert.equal(validateLead({ ...valid, utmSource: '<script>' }).value.utmSource, '');
   assert.equal(validateLead({ ...valid, utmSource: 'a'.repeat(51) }).value.utmSource, '');
+});
+
+test('validateLead accepts only 10-digit Indian mobiles and stores the bare digits', () => {
+  ['9033251314', '+91 90332 51314', '09033251314', '91-9033251314'].forEach((phone) => {
+    assert.equal(validateLead({ ...valid, phone }).value.phone, '9033251314', phone);
+  });
+  ['903325131', '90332513145', '5033251314', '90332 5131a', '+971 501234567'].forEach((phone) => {
+    assert.ok(validateLead({ ...valid, phone }).error, phone);
+  });
+});
+
+test('validateLead rejects malformed email addresses', () => {
+  ['a@b', 'a..b@example.com', 'a@exam_ple.com', 'a@example.c', '@example.com', 'a b@example.com', 'a@-example.com'].forEach((email) => {
+    assert.ok(validateLead({ ...valid, email }).error, email);
+  });
+  assert.equal(validateLead({ ...valid, email: 'first.last+tag@sub.example.co.in' }).value.email, 'first.last+tag@sub.example.co.in');
 });
 
 test('validateLead rejects a missing or invalid field', () => {
