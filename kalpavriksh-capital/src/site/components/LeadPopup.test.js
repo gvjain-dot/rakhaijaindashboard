@@ -47,6 +47,12 @@ test('never opens on the standalone download page', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
+test('never opens on the download page with a trailing slash or capitals', () => {
+  renderAt('/Family-Continuity-Affairs-File/');
+  advance(SHOW_DELAY_MS * 2);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
 test('never opens on the admin pages', () => {
   renderAt('/admin');
   advance(SHOW_DELAY_MS * 2);

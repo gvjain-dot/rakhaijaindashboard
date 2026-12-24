@@ -31,7 +31,7 @@ export default function LeadPopup() {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
   const isAdmin = pathname.startsWith('/admin');
-  const hidden = isAdmin || pathname === GUIDE_PAGE_PATH;
+  const hidden = isAdmin || pathname.replace(/\/+$/, '').toLowerCase() === GUIDE_PAGE_PATH;
 
   useEffect(() => {
     if (hidden || alreadyHandled()) return undefined;
